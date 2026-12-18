@@ -1,4 +1,5 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -7,109 +8,752 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="용평 웹캠">
     <meta name="mobile-web-app-capable" content="yes">
-    <!-- 인라인 SVG 파비콘 및 홈 화면 아이콘 -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M12 24a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6V24Z' fill='%230ea5e9'/%3E%3Cpath d='M44 27l10-6v22l-10-6V27Z' fill='%2338bdf8'/%3E%3Ccircle cx='28' cy='32' r='6' fill='%230f172a'/%3E%3Ccircle cx='28' cy='32' r='2.5' fill='%23e0f2fe'/%3E%3C/svg%3E">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M12 24a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6V24Z' fill='%230ea5e9'/%3E%3Cpath d='M44 27l10-6v22l-10-6V27Z' fill='%2338bdf8'/%3E%3Ccircle cx='28' cy='32' r='6' fill='%230f172a'/%3E%3Ccircle cx='28' cy='32' r='2.5' fill='%23e0f2fe'/%3E%3C/svg%3E">
-    <title>용평리조트 실시간 웹캠 모니터링</title>
-<!-- ... existing code ... -->
-            <!-- 우측: 제어 버튼 및 레이아웃 전환 -->
-            <div class="flex flex-wrap items-center gap-2">
-                <!-- 절약 모드 (화면 밖 자동 일시정지) 토글 -->
-                <button id="btn-power-save" onclick="togglePowerSave()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 border border-emerald-500/40 text-xs sm:text-sm font-medium text-emerald-300 transition" title="화면 밖으로 벗어난 카메라 자동 일시정지">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+    <!-- 인라인 SVG 파비콘 -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M12 24a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6V24Z' fill='%2338bdf8'/%3E%3Cpath d='M44 27l10-6v22l-10-6V27Z' fill='%230284c7'/%3E%3Ccircle cx='28' cy='32' r='6' fill='%230f172a'/%3E%3Ccircle cx='28' cy='32' r='2.5' fill='%23e0f2fe'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M12 24a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6V24Z' fill='%2338bdf8'/%3E%3Cpath d='M44 27l10-6v22l-10-6V27Z' fill='%230284c7'/%3E%3Ccircle cx='28' cy='32' r='6' fill='%230f172a'/%3E%3Ccircle cx='28' cy='32' r='2.5' fill='%23e0f2fe'/%3E%3C/svg%3E">
+    <title>용평리조트 실시간 웹캠 대시보드</title>
+    <!-- hls.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <style>
+        /* ============================================================
+           디자인 토큰 및 기본 리셋 (외부 CSS 프레임워크 무의존)
+           ============================================================ */
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-header: rgba(15, 23, 42, 0.92);
+            --bg-btn: #1e293b;
+            --bg-btn-hover: #334155;
+            --border-color: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --live-red: #ef4444;
+            --saver-amber: #f59e0b;
+            --fav-gold: #facc15;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+            line-height: 1.4;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* ============================================================
+           SVG 아이콘 크기 절대 고정 (어떤 상황에서도 커지지 않음)
+           ============================================================ */
+        .icon {
+            width: 16px;
+            height: 16px;
+            min-width: 16px;
+            min-height: 16px;
+            max-width: 16px;
+            max-height: 16px;
+            flex-shrink: 0;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .icon-lg {
+            width: 18px;
+            height: 18px;
+            min-width: 18px;
+            min-height: 18px;
+            max-width: 18px;
+            max-height: 18px;
+            flex-shrink: 0;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .icon-xl {
+            width: 28px;
+            height: 28px;
+            min-width: 28px;
+            min-height: 28px;
+            max-width: 28px;
+            max-height: 28px;
+            flex-shrink: 0;
+            display: inline-block;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: inherit;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ============================================================
+           상단 스티키 헤더
+           ============================================================ */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background-color: var(--bg-header);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 16px;
+        }
+
+        .header-inner {
+            max-width: 1920px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-md);
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .brand-clock {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+            margin-top: 2px;
+        }
+
+        .controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: var(--radius-md);
+            background-color: var(--bg-btn);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 500;
+            transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            background-color: var(--bg-btn-hover);
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-accent {
+            background-color: #0284c7;
+            border-color: #0ea5e9;
+            color: #ffffff;
+        }
+
+        .btn-accent:hover {
+            background-color: #0ea5e9;
+        }
+
+        .btn-saver-on {
+            background-color: rgba(245, 158, 11, 0.16);
+            border-color: rgba(245, 158, 11, 0.5);
+            color: #fcd34d;
+        }
+
+        .btn-saver-on:hover {
+            background-color: rgba(245, 158, 11, 0.25);
+        }
+
+        .btn-fav-active {
+            background-color: rgba(250, 204, 21, 0.16);
+            border-color: rgba(250, 204, 21, 0.5);
+            color: var(--fav-gold);
+        }
+
+        .btn-fav-active:hover {
+            background-color: rgba(250, 204, 21, 0.25);
+        }
+
+        .col-selector {
+            display: inline-flex;
+            align-items: center;
+            background-color: #0f172a;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 3px;
+            gap: 2px;
+        }
+
+        .col-btn {
+            padding: 5px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .col-btn:hover {
+            color: var(--text-main);
+        }
+
+        .col-btn.active {
+            background-color: var(--bg-card);
+            color: var(--accent);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+        }
+
+        /* ============================================================
+           메인 콘텐츠 및 반응형 그리드
+           ============================================================ */
+        .main-container {
+            max-width: 1920px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .camera-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .camera-grid.cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+        .camera-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .camera-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .camera-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+        /* ============================================================
+           카메라 카드 스타일
+           ============================================================ */
+        .cam-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            transition: border-color 0.2s ease;
+        }
+
+        .cam-card.is-fav {
+            border-color: rgba(250, 204, 21, 0.55);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 12px;
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-title-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .cam-badge {
+            flex-shrink: 0;
+            padding: 2px 7px;
+            border-radius: var(--radius-sm);
+            background-color: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+
+        .cam-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-header-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            background-color: rgba(15, 23, 42, 0.7);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .status-badge.loading .status-dot {
+            background-color: var(--accent);
+            animation: pulse 1.2s ease-in-out infinite;
+        }
+        .status-badge.loading { color: var(--accent); border-color: rgba(56, 189, 248, 0.4); }
+
+        .status-badge.live .status-dot {
+            background-color: var(--live-red);
+            animation: pulse 1.6s ease-in-out infinite;
+        }
+        .status-badge.live { color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); background-color: rgba(239, 68, 68, 0.14); }
+
+        .status-badge.standby .status-dot { background-color: var(--saver-amber); }
+        .status-badge.standby { color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); background-color: rgba(245, 158, 11, 0.12); }
+
+        .status-badge.paused .status-dot { background-color: #94a3b8; }
+        .status-badge.paused { color: #cbd5e1; }
+
+        .status-badge.error .status-dot { background-color: var(--live-red); }
+        .status-badge.error { color: #fca5a5; border-color: rgba(239, 68, 68, 0.5); }
+
+        .fav-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-sm);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .fav-btn:hover {
+            background-color: rgba(51, 65, 85, 0.7);
+            color: var(--fav-gold);
+        }
+
+        .fav-btn.active {
+            color: var(--fav-gold);
+            background-color: rgba(250, 204, 21, 0.12);
+        }
+
+        /* 16:9 비디오 영역 */
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background-color: #020617;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .video-wrapper video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            background-color: #020617;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px;
+            text-align: center;
+            background-color: rgba(2, 6, 23, 0.82);
+            color: var(--text-main);
+            z-index: 5;
+        }
+
+        .overlay.hidden {
+            display: none;
+        }
+
+        .spinner {
+            width: 28px;
+            height: 28px;
+            border: 3px solid rgba(56, 189, 248, 0.25);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .overlay-text {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .overlay-error-text {
+            font-size: 13px;
+            font-weight: 500;
+            color: #fca5a5;
+        }
+
+        /* 카드 하단 컨트롤 바 */
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 12px;
+            background-color: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .footer-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            background-color: rgba(15, 23, 42, 0.55);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            font-size: 12px;
+            font-weight: 500;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .icon-btn:hover {
+            background-color: var(--bg-btn-hover);
+            border-color: #475569;
+        }
+
+        .icon-btn.accent-hover:hover {
+            color: var(--accent);
+            border-color: rgba(56, 189, 248, 0.5);
+        }
+
+        /* 빈 상태 (즐겨찾기 없음) */
+        .empty-state {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 64px 20px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .empty-state.visible {
+            display: flex;
+        }
+
+        .empty-icon-box {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--fav-gold);
+        }
+
+        /* ============================================================
+           확대 보기 모달
+           ============================================================ */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background-color: rgba(2, 6, 23, 0.9);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-dialog {
+            width: 100%;
+            max-width: 1120px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-video-box {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background-color: #000000;
+        }
+
+        .modal-video-box video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* 애니메이션 */
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+
+        /* 반응형 브레이크포인트 */
+        @media (max-width: 767px) {
+            .site-header {
+                padding: 10px 12px;
+            }
+            .brand-title {
+                font-size: 16px;
+            }
+            .controls-bar {
+                width: 100%;
+            }
+            .btn {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+            .main-container {
+                padding: 12px;
+            }
+            .camera-grid {
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 상단 스티키 헤더 -->
+    <header class="site-header">
+        <div class="header-inner">
+            <!-- 좌측: 타이틀 & 실시간 KST 시계 -->
+            <div class="brand-group">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg class="icon-lg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 10l4.553-2.276A1 1 0 0 1 21 8.618v6.764a1 1 0 0 1-1.447.894L15 14M5 18h8a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2z"/>
+                    </svg>
+                </div>
+                <div style="min-width: 0;">
+                    <h1 class="brand-title">용평리조트 실시간 웹캠 대시보드</h1>
+                    <div id="live-clock" class="brand-clock">KST --:--:--</div>
+                </div>
+            </div>
+
+            <!-- 우측: 제어 버튼 & 열 선택 -->
+            <div class="controls-bar">
+                <button id="btn-power-save" class="btn btn-saver-on" type="button" onclick="togglePowerSave()" title="화면 밖 카메라 자동 일시정지">
+                    <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
                     </svg>
                     <span id="text-power-save">절약 모드 ON</span>
                 </button>
 
-                <!-- 즐겨찾기만 보기 필터 토글 -->
-                <button id="btn-fav-filter" onclick="toggleFavFilter()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-xs sm:text-sm font-medium text-slate-300 transition" title="즐겨찾기(고정)된 카메라만 보기">
-                    <svg id="icon-fav-filter" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                <button id="btn-fav-filter" class="btn" type="button" onclick="toggleFavFilter()" title="즐겨찾기한 카메라만 보기">
+                    <svg id="icon-fav-filter" class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                     </svg>
                     <span>즐겨찾기만</span>
                 </button>
 
-                <!-- 전체 재생 / 일시정지 버튼 -->
-                <button id="btn-toggle-all" onclick="togglePlayAll()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-xs sm:text-sm font-medium text-slate-100 transition">
-                    <svg id="icon-toggle-all" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <button id="btn-toggle-all" class="btn" type="button" onclick="togglePlayAll()">
+                    <svg id="icon-toggle-all" class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="10" y1="15" x2="10" y2="9"/>
+                        <line x1="14" y1="15" x2="14" y2="9"/>
                     </svg>
                     <span id="text-toggle-all">전체 일시정지</span>
                 </button>
 
-                <!-- 전체 새로고침 버튼 -->
-                <button onclick="refreshAll()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 active:scale-95 text-xs sm:text-sm font-medium text-white shadow-sm transition">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                <button class="btn btn-accent" type="button" onclick="refreshAll()">
+                    <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10"/>
+                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
                     </svg>
                     <span>전체 새로고침</span>
                 </button>
 
-                <!-- 레이아웃 전환 버튼 (1/2/3/4열) -->
-                <div class="flex items-center bg-slate-800/90 p-1 rounded-lg border border-slate-700" role="group" aria-label="레이아웃 열 개수 선택">
-                    <button onclick="setGridCols(1)" data-cols="1" class="layout-btn px-2 py-1 rounded-md text-xs font-semibold transition text-slate-400 hover:text-white">
-                        1열
-                    </button>
-                    <button onclick="setGridCols(2)" data-cols="2" class="layout-btn px-2 py-1 rounded-md text-xs font-semibold transition text-slate-400 hover:text-white">
-                        2열
-                    </button>
-                    <button onclick="setGridCols(3)" data-cols="3" class="layout-btn px-2 py-1 rounded-md text-xs font-semibold transition bg-slate-700 text-white shadow-sm">
-                        3열
-                    </button>
-                    <button onclick="setGridCols(4)" data-cols="4" class="layout-btn px-2 py-1 rounded-md text-xs font-semibold transition text-slate-400 hover:text-white">
-                        4열
-                    </button>
+                <div class="col-selector" role="group" aria-label="레이아웃 열 개수 선택">
+                    <button type="button" class="col-btn" data-cols="1" onclick="setGridCols(1)">1열</button>
+                    <button type="button" class="col-btn" data-cols="2" onclick="setGridCols(2)">2열</button>
+                    <button type="button" class="col-btn" data-cols="3" onclick="setGridCols(3)">3열</button>
+                    <button type="button" class="col-btn" data-cols="4" onclick="setGridCols(4)">4열</button>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- 메인 비디오 그리드 영역 -->
-    <main class="flex-1 max-w-[1920px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
-        <div id="camera-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 transition-all duration-300">
-            <!-- JS에서 CAM 01 ~ CAM 11 카드 동적 생성 -->
+    <!-- 메인 비디오 그리드 -->
+    <main class="main-container">
+        <div id="camera-grid" class="camera-grid cols-3">
+            <!-- JS에서 cam01 ~ cam11 카드 생성 -->
         </div>
-        <!-- 즐겨찾기 필터 결과 없음 안내 -->
-        <div id="empty-favorites" class="hidden py-20 text-center flex-col items-center justify-center gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-amber-400 mx-auto">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+
+        <!-- 즐겨찾기 필터 결과가 비었을 때 안내 -->
+        <div id="empty-favorites" class="empty-state">
+            <div class="empty-icon-box">
+                <svg class="icon-xl" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                 </svg>
             </div>
-            <p class="text-sm font-medium text-slate-300">고정된 즐겨찾기 카메라가 없습니다.</p>
-            <p class="text-xs text-slate-500">전체 보기에서 카드의 별 아이콘을 눌러 자주 보는 슬로프를 고정해 보세요.</p>
-            <button onclick="toggleFavFilter()" class="mt-1 px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white transition">
-                전체 카메라 보기
-            </button>
+            <p style="font-size: 15px; font-weight: 600; color: var(--text-main);">고정된 즐겨찾기 카메라가 없습니다.</p>
+            <p style="font-size: 13px;">카드 상단의 별 아이콘을 눌러 자주 보는 슬로프를 상단에 고정해 보세요.</p>
+            <button type="button" class="btn btn-accent" onclick="toggleFavFilter()">전체 카메라 보기</button>
         </div>
     </main>
-<!-- ... existing code ... -->
+
+    <!-- 확대 보기 모달 -->
+    <div id="zoom-modal" class="modal-backdrop" onclick="handleModalBackdropClick(event)">
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div class="modal-header">
+                <div class="card-title-group">
+                    <span id="modal-badge" class="cam-badge">CAM 01</span>
+                    <h2 id="modal-title" class="cam-name" style="font-size: 16px;">발왕산 정상</h2>
+                </div>
+                <div class="footer-actions">
+                    <button type="button" class="icon-btn" onclick="reloadModalStream()">
+                        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="23 4 23 10 17 10"/>
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                        </svg>
+                        <span>새로고침</span>
+                    </button>
+                    <button type="button" class="icon-btn" onclick="toggleModalMute()">
+                        <svg id="modal-mute-icon" class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                            <line x1="23" y1="9" x2="17" y2="15"/>
+                            <line x1="17" y1="9" x2="23" y2="15"/>
+                        </svg>
+                        <span id="modal-mute-text">음소거</span>
+                    </button>
+                    <button type="button" class="icon-btn" onclick="closeZoomModal()" aria-label="닫기">
+                        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                        <span>닫기</span>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-video-box">
+                <video id="modal-video" playsinline muted autoplay controls></video>
+            </div>
+        </div>
+    </div>
+
     <script>
         // ============================================================
-        // 카메라 설정 배열 (카메라 추가/수정 시 이 배열만 편집하세요)
+        // 용평리조트 웹캠 11채널 설정
         // ============================================================
         const CAMERAS = [
-            { id: '01', name: 'CAM01', location: '발왕산 정상', url: 'https://live.yongpyong.co.kr/cam01/index.m3u8' },
-            { id: '02', name: 'CAM02', location: '천년주목숲길', url: 'https://live.yongpyong.co.kr/cam02/index.m3u8' },
-            { id: '03', name: 'CAM03', location: '골드밸리 상단', url: 'https://live.yongpyong.co.kr/cam03/index.m3u8' },
-            { id: '04', name: 'CAM04', location: '메가그린', url: 'https://live.yongpyong.co.kr/cam04/index.m3u8' },
-            { id: '05', name: 'CAM05', location: '진입로', url: 'https://live.yongpyong.co.kr/cam05/index.m3u8' },
-            { id: '06', name: 'CAM06', location: '레인보우 상단', url: 'https://live.yongpyong.co.kr/cam06/index.m3u8' },
-            { id: '07', name: 'CAM07', location: '레인보우 하단', url: 'https://live.yongpyong.co.kr/cam07/index.m3u8' },
-            { id: '08', name: 'CAM08', location: '베이스전경', url: 'https://live.yongpyong.co.kr/cam08/index.m3u8' },
-            { id: '09', name: 'CAM09', location: '골드하단', url: 'https://live.yongpyong.co.kr/cam09/index.m3u8' },
-            { id: '10', name: 'CAM10', location: '핑크슬로프', url: 'https://live.yongpyong.co.kr/cam10/index.m3u8' },
-            { id: '11', name: 'CAM11', location: '옐로우 슬로프', url: 'https://live.yongpyong.co.kr/cam11/index.m3u8' }
+            { id: '01', label: 'CAM 01', name: '발왕산 정상', url: 'https://live.yongpyong.co.kr/cam01/index.m3u8' },
+            { id: '02', label: 'CAM 02', name: '천년주목숲길', url: 'https://live.yongpyong.co.kr/cam02/index.m3u8' },
+            { id: '03', label: 'CAM 03', name: '골드밸리 상단', url: 'https://live.yongpyong.co.kr/cam03/index.m3u8' },
+            { id: '04', label: 'CAM 04', name: '메가그린', url: 'https://live.yongpyong.co.kr/cam04/index.m3u8' },
+            { id: '05', label: 'CAM 05', name: '진입로', url: 'https://live.yongpyong.co.kr/cam05/index.m3u8' },
+            { id: '06', label: 'CAM 06', name: '레인보우 상단', url: 'https://live.yongpyong.co.kr/cam06/index.m3u8' },
+            { id: '07', label: 'CAM 07', name: '레인보우 하단', url: 'https://live.yongpyong.co.kr/cam07/index.m3u8' },
+            { id: '08', label: 'CAM 08', name: '베이스전경', url: 'https://live.yongpyong.co.kr/cam08/index.m3u8' },
+            { id: '09', label: 'CAM 09', name: '골드하단', url: 'https://live.yongpyong.co.kr/cam09/index.m3u8' },
+            { id: '10', label: 'CAM 10', name: '핑크슬로프', url: 'https://live.yongpyong.co.kr/cam10/index.m3u8' },
+            { id: '11', label: 'CAM 11', name: '옐로우 슬로프', url: 'https://live.yongpyong.co.kr/cam11/index.m3u8' }
         ];
 
-        const STORAGE_KEY_FAVS = 'yongpyong_cam_favorites';
+        const STORAGE_KEY_FAVS = 'yongpyong_cam_favorites_v2';
 
-        // 각 카메라별 hls.js 인스턴스 및 상태 관리
+        // 상태 저장 객체
         const hlsInstances = {};
-        const userPaused = {};      // 사용자가 개별 일시정지한 상태
-        const visibleCams = {};     // IntersectionObserver 기반 화면 노출 상태
-        const loadedCams = {};      // 스트림 로드 완료 여부
+        const userPaused = {};
+        const visibleCams = {};
+        const loadedCams = {};
 
         let favorites = loadFavorites();
         let showFavoritesOnly = false;
@@ -118,12 +762,27 @@
         let currentGridCols = window.innerWidth < 768 ? 1 : 3;
         let camObserver = null;
 
-        // 확대 모달 관련 상태
         let modalHls = null;
         let activeModalCam = null;
 
+        // ============================================================
+        // 유틸리티: SVG 아이콘 마크업 헬퍼 (모든 아이콘에 width/height 명시)
+        // ============================================================
+        const ICONS = {
+            play: '<svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>',
+            pause: '<svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>',
+            playCircle: '<svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>',
+            pauseCircle: '<svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/></svg>',
+            mute: '<svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
+            volume: '<svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+            expand: '<svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
+            starEmpty: '<svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+            starFilled: '<svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+            alert: '<svg class="icon-xl" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+        };
+
         /**
-         * localStorage에서 즐겨찾기 ID 목록 불러오기
+         * localStorage 안전 로드
          */
         function loadFavorites() {
             try {
@@ -136,7 +795,7 @@
         }
 
         /**
-         * localStorage에 즐겨찾기 ID 목록 저장
+         * localStorage 안전 저장
          */
         function saveFavorites() {
             try {
@@ -145,70 +804,54 @@
         }
 
         /**
-         * 현재 시각을 한국 시간 기준으로 상단 헤더에 표시
+         * KST 실시간 시계 업데이트
          */
         function updateClock() {
             const now = new Date();
             const pad = (n) => String(n).padStart(2, '0');
-            const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-            const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-            document.getElementById('live-clock').textContent = `${dateStr} ${timeStr}`;
+            const y = now.getFullYear();
+            const m = pad(now.getMonth() + 1);
+            const d = pad(now.getDate());
+            const hh = pad(now.getHours());
+            const mm = pad(now.getMinutes());
+            const ss = pad(now.getSeconds());
+            const el = document.getElementById('live-clock');
+            if (el) el.textContent = `KST ${y}-${m}-${d} ${hh}:${mm}:${ss}`;
         }
 
         /**
-         * 카메라 카드의 상태 배지 및 에러/절전 오버레이 업데이트
-         * @param {string} camId - 카메라 ID ('01' ~ '11')
-         * @param {'loading' | 'live' | 'paused' | 'standby' | 'error'} status - 현재 상태
+         * 카드 상태 배지 및 오버레이 업데이트
          */
         function setCameraStatus(camId, status) {
-            const dot = document.getElementById(`status-dot-${camId}`);
+            const badge = document.getElementById(`status-badge-${camId}`);
             const text = document.getElementById(`status-text-${camId}`);
-            const errorOverlay = document.getElementById(`error-overlay-${camId}`);
             const loadingOverlay = document.getElementById(`loading-overlay-${camId}`);
-            const standbyBadge = document.getElementById(`standby-badge-${camId}`);
+            const errorOverlay = document.getElementById(`error-overlay-${camId}`);
+            const standbyOverlay = document.getElementById(`standby-overlay-${camId}`);
 
-            if (!dot || !text) return;
+            if (!badge || !text) return;
 
-            dot.className = 'w-2 h-2 rounded-full';
-            if (standbyBadge) standbyBadge.classList.add('hidden');
+            badge.className = `status-badge ${status}`;
+            if (loadingOverlay) loadingOverlay.classList.add('hidden');
+            if (errorOverlay) errorOverlay.classList.add('hidden');
+            if (standbyOverlay) standbyOverlay.classList.add('hidden');
 
             if (status === 'loading') {
-                dot.classList.add('bg-amber-400', 'animate-pulse');
                 text.textContent = '로딩 중';
-                text.className = 'text-[11px] font-semibold text-amber-300';
-                if (errorOverlay) errorOverlay.classList.add('hidden');
                 if (loadingOverlay) loadingOverlay.classList.remove('hidden');
             } else if (status === 'live') {
-                dot.classList.add('bg-emerald-400', 'animate-live-pulse');
                 text.textContent = 'LIVE';
-                text.className = 'text-[11px] font-bold text-emerald-400 tracking-wide';
-                if (errorOverlay) errorOverlay.classList.add('hidden');
-                if (loadingOverlay) loadingOverlay.classList.add('hidden');
-            } else if (status === 'paused') {
-                dot.classList.add('bg-slate-400');
-                text.textContent = '일시정지';
-                text.className = 'text-[11px] font-semibold text-slate-300';
-                if (errorOverlay) errorOverlay.classList.add('hidden');
-                if (loadingOverlay) loadingOverlay.classList.add('hidden');
             } else if (status === 'standby') {
-                dot.classList.add('bg-cyan-400/80');
-                text.textContent = '화면 밖 대기';
-                text.className = 'text-[11px] font-semibold text-cyan-300';
-                if (errorOverlay) errorOverlay.classList.add('hidden');
-                if (loadingOverlay) loadingOverlay.classList.add('hidden');
-                if (standbyBadge) standbyBadge.classList.remove('hidden');
+                text.textContent = '절전 대기';
+                if (standbyOverlay) standbyOverlay.classList.remove('hidden');
+            } else if (status === 'paused') {
+                text.textContent = '일시정지';
             } else {
-                dot.classList.add('bg-rose-500');
                 text.textContent = '연결 오류';
-                text.className = 'text-[11px] font-semibold text-rose-400';
-                if (loadingOverlay) loadingOverlay.classList.add('hidden');
                 if (errorOverlay) errorOverlay.classList.remove('hidden');
             }
         }
 
-        /**
-         * 기존 카메라 HLS 인스턴스 안전 정리
-         */
         function destroyCameraHls(camId) {
             if (hlsInstances[camId]) {
                 try {
@@ -218,15 +861,19 @@
             }
         }
 
-        /**
-         * 모든 카메라 HLS 인스턴스 정리
-         */
         function destroyAllHls() {
-            Object.keys(hlsInstances).forEach((camId) => destroyCameraHls(camId));
+            Object.keys(hlsInstances).forEach((id) => destroyCameraHls(id));
+        }
+
+        function shouldCameraPlay(camId) {
+            if (document.hidden) return false;
+            if (!isPlayingAll || userPaused[camId]) return false;
+            if (isPowerSaveEnabled && visibleCams[camId] === false) return false;
+            return true;
         }
 
         /**
-         * 라이브 시점(liveSyncPosition)으로 이동하거나 재로드
+         * 라이브 시점 동기화 또는 재로드
          */
         function seekToLiveEdge(cam) {
             const video = document.getElementById(`video-${cam.id}`);
@@ -234,7 +881,12 @@
             if (!video) return;
 
             if (hls && typeof hls.liveSyncPosition === 'number' && hls.liveSyncPosition > 0) {
-                video.currentTime = hls.liveSyncPosition;
+                try {
+                    video.currentTime = hls.liveSyncPosition;
+                } catch (e) {}
+                video.play().catch(() => {});
+                setCameraStatus(cam.id, 'live');
+            } else if (video.src) {
                 video.play().catch(() => {});
                 setCameraStatus(cam.id, 'live');
             } else {
@@ -243,8 +895,7 @@
         }
 
         /**
-         * 지정된 카메라의 HLS 스트림 로드 및 재생
-         * @param {object} cam - 카메라 객체 { id, name, location, url }
+         * 단일 카메라 HLS 스트림 로드 (hls.js + Safari 네이티브 폴백)
          */
         function loadStream(cam) {
             const video = document.getElementById(`video-${cam.id}`);
@@ -254,18 +905,14 @@
             setCameraStatus(cam.id, 'loading');
             destroyCameraHls(cam.id);
 
-            // 브라우저별 HLS 재생 처리
             if (typeof Hls !== 'undefined' && Hls.isSupported()) {
                 const hls = new Hls({
                     enableWorker: true,
                     lowLatencyMode: true,
                     backBufferLength: 30,
                     manifestLoadingTimeOut: 10000,
-                    manifestLoadingMaxRetry: 2,
-                    levelLoadingTimeOut: 10000,
-                    fragLoadingTimeOut: 10000
+                    manifestLoadingMaxRetry: 2
                 });
-
                 hls.loadSource(cam.url);
                 hls.attachMedia(video);
 
@@ -281,7 +928,7 @@
                 });
 
                 hls.on(Hls.Events.ERROR, (event, data) => {
-                    if (data.fatal) {
+                    if (data && data.fatal) {
                         setCameraStatus(cam.id, 'error');
                         destroyCameraHls(cam.id);
                     }
@@ -289,7 +936,6 @@
 
                 hlsInstances[cam.id] = hls;
             } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-                // Safari 등 기본 HLS 지원 브라우저 폴백
                 video.src = cam.url;
                 video.onloadedmetadata = () => {
                     if (shouldCameraPlay(cam.id)) {
@@ -310,21 +956,21 @@
         }
 
         /**
-         * 현재 카메라가 재생되어야 하는 상태인지 판별
-         */
-        function shouldCameraPlay(camId) {
-            if (document.hidden) return false;
-            if (!isPlayingAll || userPaused[camId]) return false;
-            if (isPowerSaveEnabled && visibleCams[camId] === false) return false;
-            return true;
-        }
-
-        /**
-         * IntersectionObserver 초기화 (화면 밖 카메라 자동 절전)
+         * IntersectionObserver: 화면 밖 카메라 자동 일시정지
          */
         function setupIntersectionObserver() {
             if (camObserver) {
                 camObserver.disconnect();
+                camObserver = null;
+            }
+
+            if (typeof IntersectionObserver === 'undefined') {
+                CAMERAS.forEach((cam) => {
+                    if (document.getElementById(`video-${cam.id}`) && isPlayingAll && !userPaused[cam.id]) {
+                        loadStream(cam);
+                    }
+                });
+                return;
             }
 
             camObserver = new IntersectionObserver((entries) => {
@@ -338,13 +984,13 @@
 
                     if (entry.isIntersecting) {
                         if (isPlayingAll && !userPaused[camId] && !document.hidden) {
-                            if (!loadedCams[camId] || !hlsInstances[camId] && !video.src) {
+                            if (!loadedCams[camId] || (!hlsInstances[camId] && !video.src)) {
                                 loadStream(cam);
                             } else if (video.paused) {
                                 seekToLiveEdge(cam);
                             }
                         }
-                    } else if (isPowerSaveEnabled && !userPaused[camId] && isPlayingAll) {
+                    } else if (isPowerSaveEnabled && isPlayingAll && !userPaused[camId]) {
                         if (!video.paused) {
                             video.pause();
                         }
@@ -355,26 +1001,26 @@
                 });
             }, {
                 rootMargin: '80px 0px',
-                threshold: 0.1
+                threshold: 0.05
             });
 
-            document.querySelectorAll('[data-cam-id]').forEach((card) => {
+            document.querySelectorAll('.cam-card[data-cam-id]').forEach((card) => {
                 camObserver.observe(card);
             });
         }
 
         /**
-         * 즐겨찾기 정렬 및 필터를 반영한 카메라 카드 렌더링
+         * 카드 목록 렌더링 (즐겨찾기 상단 정렬 + 필터)
          */
         function renderCameraCards() {
             const grid = document.getElementById('camera-grid');
             const emptyBox = document.getElementById('empty-favorites');
+            if (!grid || !emptyBox) return;
 
             destroyAllHls();
             Object.keys(loadedCams).forEach((k) => delete loadedCams[k]);
             grid.innerHTML = '';
 
-            // 즐겨찾기 카메라 상단 정렬
             let list = [...CAMERAS].sort((a, b) => {
                 const aFav = favorites.includes(a.id) ? 0 : 1;
                 const bFav = favorites.includes(b.id) ? 0 : 1;
@@ -386,188 +1032,121 @@
             }
 
             if (list.length === 0) {
-                emptyBox.classList.remove('hidden');
-                emptyBox.classList.add('flex');
+                emptyBox.classList.add('visible');
                 return;
-            } else {
-                emptyBox.classList.add('hidden');
-                emptyBox.classList.remove('flex');
             }
+            emptyBox.classList.remove('visible');
 
             list.forEach((cam) => {
                 const isFav = favorites.includes(cam.id);
+                const isPaused = Boolean(userPaused[cam.id]) || !isPlayingAll;
                 const card = document.createElement('article');
-                card.className = `group bg-slate-900 border ${isFav ? 'border-amber-500/40' : 'border-slate-800 hover:border-slate-700'} rounded-2xl overflow-hidden shadow-lg flex flex-col transition duration-200`;
+                card.className = `cam-card${isFav ? ' is-fav' : ''}`;
                 card.id = `card-${cam.id}`;
                 card.dataset.camId = cam.id;
 
                 card.innerHTML = `
-                    <!-- 비디오 컨테이너 (16:9 비율) -->
-                    <div class="relative w-full aspect-video bg-black overflow-hidden cursor-pointer" onclick="openZoomModal('${cam.id}')" title="클릭하여 크게 보기">
-                        <video
-                            id="video-${cam.id}"
-                            class="w-full h-full object-cover"
-                            muted
-                            autoplay
-                            playsinline
-                        ></video>
-
-                        <!-- 상단 오버레이: 카메라 번호 배지 & 상태 표시등 -->
-                        <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none z-10">
-                            <div class="flex items-center gap-1.5 min-w-0">
-                                <span class="shrink-0 px-2 py-1 rounded-lg bg-slate-950/80 backdrop-blur-sm border border-sky-500/40 text-xs font-bold text-sky-300 tracking-wider">
-                                    ${cam.name}
-                                </span>
-                                <span class="truncate px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur-sm border border-slate-700/70 text-xs font-semibold text-white">
-                                    ${cam.location}
-                                </span>
-                            </div>
-                            <span class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/75 backdrop-blur-sm border border-slate-700/70">
-                                <span id="status-dot-${cam.id}" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                                <span id="status-text-${cam.id}" class="text-[11px] font-semibold text-amber-300">로딩 중</span>
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <span class="cam-badge">${cam.label}</span>
+                            <h2 class="cam-name">${cam.name}</h2>
+                        </div>
+                        <div class="card-header-right">
+                            <span id="status-badge-${cam.id}" class="status-badge loading">
+                                <span class="status-dot"></span>
+                                <span id="status-text-${cam.id}">로딩 중</span>
                             </span>
-                        </div>
-
-                        <!-- 절전 대기 배지 (화면 밖 대기 시 표시) -->
-                        <div id="standby-badge-${cam.id}" class="hidden absolute bottom-2.5 left-2.5 pointer-events-none z-10">
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-cyan-950/85 backdrop-blur-sm text-[11px] font-medium text-cyan-300 border border-cyan-500/40">
-                                절전 대기
-                            </span>
-                        </div>
-
-                        <!-- 확대 안내 호버 아이콘 -->
-                        <div class="absolute bottom-2.5 right-2.5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
-                            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-950/75 backdrop-blur-sm text-[11px] text-slate-200 border border-slate-700/70">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
-                                </svg>
-                                확대
-                            </span>
-                        </div>
-
-                        <!-- 로딩 오버레이 -->
-                        <div id="loading-overlay-${cam.id}" class="absolute inset-0 bg-slate-950/60 flex items-center justify-center z-0 pointer-events-none">
-                            <div class="flex flex-col items-center gap-2">
-                                <div class="w-7 h-7 border-2 border-sky-400 border-t-transparent rounded-full animate-spin"></div>
-                                <span class="text-xs text-slate-300">스트림 연결 중...</span>
-                            </div>
-                        </div>
-
-                        <!-- 에러 오버레이 -->
-                        <div id="error-overlay-${cam.id}" class="hidden absolute inset-0 bg-slate-950/90 flex flex-col items-center justify-center gap-2.5 p-4 text-center z-20" onclick="event.stopPropagation()">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                            </svg>
-                            <p class="text-xs sm:text-sm font-medium text-slate-200">영상을 불러올 수 없습니다</p>
-                            <button onclick="refreshCamera('${cam.id}')" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 active:scale-95 text-xs font-semibold text-white transition">
-                                재시도
+                            <button type="button" class="fav-btn${isFav ? ' active' : ''}" onclick="toggleFavorite('${cam.id}')" title="${isFav ? '즐겨찾기 해제' : '즐겨찾기 고정'}" aria-label="즐겨찾기 토글">
+                                ${isFav ? ICONS.starFilled : ICONS.starEmpty}
                             </button>
                         </div>
                     </div>
 
-                    <!-- 하단 컨트롤 바 -->
-                    <div class="px-3 py-2 bg-slate-900 border-t border-slate-800/80 flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-1.5 min-w-0">
-                            <!-- 즐겨찾기 / 상단 고정 버튼 -->
-                            <button onclick="toggleFavorite('${cam.id}')" class="p-1.5 rounded-lg transition shrink-0 ${isFav ? 'text-amber-400 bg-amber-500/10 hover:bg-amber-500/20' : 'text-slate-500 hover:text-amber-300 hover:bg-slate-800'}" title="${isFav ? '즐겨찾기 해제' : '즐겨찾기 고정'}">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="${isFav ? 'currentColor' : 'none'}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-                                </svg>
-                            </button>
-                            <span class="text-xs font-medium text-slate-300 truncate">${cam.location}</span>
+                    <div class="video-wrapper" onclick="openZoomModal('${cam.id}')" title="클릭하여 확대 보기">
+                        <video id="video-${cam.id}" playsinline muted autoplay></video>
+
+                        <div id="loading-overlay-${cam.id}" class="overlay">
+                            <div class="spinner"></div>
+                            <span class="overlay-text">스트림 연결 중...</span>
                         </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                            <!-- 개별 재생 / 일시정지 버튼 -->
-                            <button id="play-btn-${cam.id}" onclick="togglePlayCamera('${cam.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition" title="${userPaused[cam.id] ? '재생' : '일시정지'}">
-                                <svg id="play-icon-${cam.id}" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    ${userPaused[cam.id]
-                                        ? '<path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />'
-                                        : '<path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />'
-                                    }
-                                </svg>
+
+                        <div id="standby-overlay-${cam.id}" class="overlay hidden">
+                            <span class="overlay-text" style="color: #fcd34d; font-weight: 600;">절전 대기 중</span>
+                            <span class="overlay-text">화면에 보이면 자동 재생됩니다.</span>
+                        </div>
+
+                        <div id="error-overlay-${cam.id}" class="overlay hidden" onclick="event.stopPropagation()">
+                            ${ICONS.alert}
+                            <p class="overlay-error-text">영상을 불러올 수 없습니다</p>
+                            <button type="button" class="btn btn-accent" onclick="refreshCamera('${cam.id}')">재시도</button>
+                        </div>
+                    </div>
+
+                    <div class="card-footer">
+                        <div class="footer-actions">
+                            <button type="button" id="play-btn-${cam.id}" class="icon-btn" onclick="togglePlayCamera('${cam.id}')">
+                                <span id="play-icon-${cam.id}" style="display:inline-flex;">${isPaused ? ICONS.play : ICONS.pause}</span>
+                                <span id="play-text-${cam.id}">${isPaused ? '재생' : '일시정지'}</span>
                             </button>
-                            <!-- 개별 새로고침 버튼 -->
-                            <button onclick="refreshCamera('${cam.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition" title="새로고침">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                                </svg>
-                            </button>
-                            <!-- 음소거 / 음소거 해제 버튼 -->
-                            <button id="mute-btn-${cam.id}" onclick="toggleMute('${cam.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition" title="음소거 해제">
-                                <svg id="mute-icon-${cam.id}" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
-                                </svg>
-                            </button>
-                            <!-- 전체화면 버튼 -->
-                            <button onclick="enterFullscreen('${cam.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition" title="전체화면">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
-                                </svg>
+                            <button type="button" id="mute-btn-${cam.id}" class="icon-btn" onclick="toggleMute('${cam.id}')">
+                                <span id="mute-icon-${cam.id}" style="display:inline-flex;">${ICONS.mute}</span>
+                                <span id="mute-text-${cam.id}">음소거</span>
                             </button>
                         </div>
+                        <button type="button" class="icon-btn accent-hover" onclick="openZoomModal('${cam.id}')">
+                            ${ICONS.expand}
+                            <span>확대</span>
+                        </button>
                     </div>
                 `;
 
                 grid.appendChild(card);
             });
 
-            // 절약 모드가 꺼져 있으면 즉시 전체 로드, 켜져 있으면 IntersectionObserver가 보이는 카드부터 로드
             if (!isPowerSaveEnabled) {
                 list.forEach((cam) => {
-                    if (!userPaused[cam.id]) loadStream(cam);
-                    else setCameraStatus(cam.id, 'paused');
+                    if (isPlayingAll && !userPaused[cam.id]) {
+                        loadStream(cam);
+                    } else {
+                        setCameraStatus(cam.id, 'paused');
+                    }
                 });
             }
             setupIntersectionObserver();
         }
 
-        /**
-         * 즐겨찾기(고정) 토글
-         */
+        // ============================================================
+        // 인터랙션 핸들러
+        // ============================================================
         function toggleFavorite(camId) {
             const idx = favorites.indexOf(camId);
-            if (idx === -1) {
-                favorites.push(camId);
-            } else {
-                favorites.splice(idx, 1);
-            }
+            if (idx === -1) favorites.push(camId);
+            else favorites.splice(idx, 1);
             saveFavorites();
             renderCameraCards();
         }
 
-        /**
-         * 즐겨찾기만 보기 필터 토글
-         */
         function toggleFavFilter() {
             showFavoritesOnly = !showFavoritesOnly;
             const btn = document.getElementById('btn-fav-filter');
             const icon = document.getElementById('icon-fav-filter');
-
             if (showFavoritesOnly) {
-                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 border border-amber-500/50 text-xs sm:text-sm font-medium text-amber-300 transition';
+                btn.classList.add('btn-fav-active');
                 icon.setAttribute('fill', 'currentColor');
-                icon.classList.remove('text-slate-400');
-                icon.classList.add('text-amber-400');
             } else {
-                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-xs sm:text-sm font-medium text-slate-300 transition';
+                btn.classList.remove('btn-fav-active');
                 icon.setAttribute('fill', 'none');
-                icon.classList.remove('text-amber-400');
-                icon.classList.add('text-slate-400');
             }
             renderCameraCards();
         }
 
-        /**
-         * 절약 모드 (IntersectionObserver 화면 밖 자동 일시정지) 토글
-         */
         function togglePowerSave() {
             isPowerSaveEnabled = !isPowerSaveEnabled;
             const btn = document.getElementById('btn-power-save');
             const text = document.getElementById('text-power-save');
 
             if (isPowerSaveEnabled) {
-                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 border border-emerald-500/40 text-xs sm:text-sm font-medium text-emerald-300 transition';
+                btn.classList.add('btn-saver-on');
                 text.textContent = '절약 모드 ON';
                 CAMERAS.forEach((cam) => {
                     const video = document.getElementById(`video-${cam.id}`);
@@ -577,87 +1156,104 @@
                     }
                 });
             } else {
-                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-xs sm:text-sm font-medium text-slate-300 transition';
+                btn.classList.remove('btn-saver-on');
                 text.textContent = '절약 모드 OFF';
                 CAMERAS.forEach((cam) => {
                     if (isPlayingAll && !userPaused[cam.id]) {
                         const video = document.getElementById(`video-${cam.id}`);
-                        if (video && !loadedCams[cam.id]) {
-                            loadStream(cam);
-                        } else if (video && video.paused) {
-                            seekToLiveEdge(cam);
-                        }
+                        if (!video) return;
+                        if (!loadedCams[cam.id]) loadStream(cam);
+                        else if (video.paused) seekToLiveEdge(cam);
                     }
                 });
             }
         }
 
-        /**
-         * 개별 카메라 재생 / 일시정지 토글
-         */
         function togglePlayCamera(camId) {
             const cam = CAMERAS.find((c) => c.id === camId);
             const video = document.getElementById(`video-${camId}`);
-            const btn = document.getElementById(`play-btn-${camId}`);
-            const icon = document.getElementById(`play-icon-${camId}`);
-            if (!video || !cam) return;
+            const iconSpan = document.getElementById(`play-icon-${camId}`);
+            const textSpan = document.getElementById(`play-text-${camId}`);
+            if (!cam || !video) return;
 
             if (video.paused || userPaused[camId]) {
                 userPaused[camId] = false;
-                if (!loadedCams[camId]) {
-                    loadStream(cam);
-                } else {
-                    seekToLiveEdge(cam);
-                }
-                if (btn) btn.title = '일시정지';
-                if (icon) icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />`;
+                if (!loadedCams[camId]) loadStream(cam);
+                else seekToLiveEdge(cam);
+                if (iconSpan) iconSpan.innerHTML = ICONS.pause;
+                if (textSpan) textSpan.textContent = '일시정지';
             } else {
                 userPaused[camId] = true;
                 video.pause();
                 setCameraStatus(camId, 'paused');
-                if (btn) btn.title = '재생';
-                if (icon) icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />`;
+                if (iconSpan) iconSpan.innerHTML = ICONS.play;
+                if (textSpan) textSpan.textContent = '재생';
             }
         }
 
-        /**
-         * 개별 카메라 새로고침
-         */
+        function toggleMute(camId) {
+            const video = document.getElementById(`video-${camId}`);
+            const iconSpan = document.getElementById(`mute-icon-${camId}`);
+            const textSpan = document.getElementById(`mute-text-${camId}`);
+            if (!video) return;
+
+            video.muted = !video.muted;
+            if (video.muted) {
+                if (iconSpan) iconSpan.innerHTML = ICONS.mute;
+                if (textSpan) textSpan.textContent = '음소거';
+            } else {
+                if (iconSpan) iconSpan.innerHTML = ICONS.volume;
+                if (textSpan) textSpan.textContent = '소리 켜짐';
+            }
+        }
+
         function refreshCamera(camId) {
             const cam = CAMERAS.find((c) => c.id === camId);
             if (!cam) return;
             userPaused[camId] = false;
+            const iconSpan = document.getElementById(`play-icon-${camId}`);
+            const textSpan = document.getElementById(`play-text-${camId}`);
+            if (iconSpan) iconSpan.innerHTML = ICONS.pause;
+            if (textSpan) textSpan.textContent = '일시정지';
             loadStream(cam);
         }
 
-        /**
-         * 전체 카메라 새로고침
-         */
         function refreshAll() {
             isPlayingAll = true;
             Object.keys(userPaused).forEach((k) => delete userPaused[k]);
+            document.getElementById('text-toggle-all').textContent = '전체 일시정지';
+            document.getElementById('icon-toggle-all').outerHTML = ICONS.pauseCircle.replace('<svg class="icon"', '<svg id="icon-toggle-all" class="icon"');
             CAMERAS.forEach((cam) => {
-                if (document.getElementById(`video-${cam.id}`)) {
-                    if (!isPowerSaveEnabled || visibleCams[cam.id] !== false) {
-                        loadStream(cam);
-                    }
+                if (!document.getElementById(`video-${cam.id}`)) return;
+                if (!isPowerSaveEnabled || visibleCams[cam.id] !== false) {
+                    loadStream(cam);
                 }
             });
         }
 
-        /**
-         * 전체 재생 / 일시정지 토글
-         */
         function togglePlayAll() {
             isPlayingAll = !isPlayingAll;
             const textEl = document.getElementById('text-toggle-all');
             const iconEl = document.getElementById('icon-toggle-all');
 
+            if (isPlayingAll) {
+                textEl.textContent = '전체 일시정지';
+                if (iconEl) iconEl.outerHTML = ICONS.pauseCircle.replace('<svg class="icon"', '<svg id="icon-toggle-all" class="icon"');
+            } else {
+                textEl.textContent = '전체 재생';
+                if (iconEl) iconEl.outerHTML = ICONS.playCircle.replace('<svg class="icon"', '<svg id="icon-toggle-all" class="icon"');
+            }
+
             CAMERAS.forEach((cam) => {
                 const video = document.getElementById(`video-${cam.id}`);
+                const playIcon = document.getElementById(`play-icon-${cam.id}`);
+                const playText = document.getElementById(`play-text-${cam.id}`);
                 if (!video) return;
+
                 if (isPlayingAll) {
                     userPaused[cam.id] = false;
+                    if (playIcon) playIcon.innerHTML = ICONS.pause;
+                    if (playText) playText.textContent = '일시정지';
                     if (!isPowerSaveEnabled || visibleCams[cam.id] !== false) {
                         if (!loadedCams[cam.id]) loadStream(cam);
                         else seekToLiveEdge(cam);
@@ -667,60 +1263,128 @@
                 } else {
                     video.pause();
                     setCameraStatus(cam.id, 'paused');
+                    if (playIcon) playIcon.innerHTML = ICONS.play;
+                    if (playText) playText.textContent = '재생';
                 }
             });
-
-            if (isPlayingAll) {
-                textEl.textContent = '전체 일시정지';
-                iconEl.classList.remove('text-emerald-400');
-                iconEl.classList.add('text-amber-400');
-                iconEl.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />`;
-            } else {
-                textEl.textContent = '전체 재생';
-                iconEl.classList.remove('text-amber-400');
-                iconEl.classList.add('text-emerald-400');
-                iconEl.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />`;
-            }
         }
-<!-- ... existing code ... -->
-        /**
-         * 그리드 열 레이아웃 전환 (1열 / 2열 / 3열 / 4열)
-         */
+
         function setGridCols(cols) {
             currentGridCols = cols;
             const grid = document.getElementById('camera-grid');
+            if (!grid) return;
+            grid.className = `camera-grid cols-${cols}`;
 
-            grid.className = 'grid gap-4 sm:gap-5 transition-all duration-300';
-            if (cols === 1) grid.classList.add('grid-cols-1');
-            else if (cols === 2) grid.classList.add('grid-cols-2');
-            else if (cols === 3) grid.classList.add('grid-cols-1', 'md:grid-cols-2', 'lg:grid-cols-3');
-            else if (cols === 4) grid.classList.add('grid-cols-2', 'lg:grid-cols-4');
-
-            document.querySelectorAll('.layout-btn').forEach((btn) => {
+            document.querySelectorAll('.col-btn').forEach((btn) => {
                 const btnCols = Number(btn.dataset.cols);
-                if (btnCols === cols) {
-                    btn.className = 'layout-btn px-2 py-1 rounded-md text-xs font-semibold transition bg-slate-700 text-white shadow-sm';
-                } else {
-                    btn.className = 'layout-btn px-2 py-1 rounded-md text-xs font-semibold transition text-slate-400 hover:text-white';
-                }
+                btn.classList.toggle('active', btnCols === cols);
             });
         }
-<!-- ... existing code ... -->
-        // Page Visibility API: 백그라운드 이동 시 일시정지, 복귀 시 라이브 시점 동기화 재개
+
+        // ============================================================
+        // 확대 모달 제어
+        // ============================================================
+        function destroyModalHls() {
+            if (modalHls) {
+                try {
+                    modalHls.destroy();
+                } catch (e) {}
+                modalHls = null;
+            }
+        }
+
+        function loadModalStream(cam) {
+            const video = document.getElementById('modal-video');
+            if (!video || !cam) return;
+            destroyModalHls();
+            video.pause();
+            video.removeAttribute('src');
+
+            if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+                modalHls = new Hls({
+                    enableWorker: true,
+                    lowLatencyMode: true,
+                    backBufferLength: 30
+                });
+                modalHls.loadSource(cam.url);
+                modalHls.attachMedia(video);
+                modalHls.on(Hls.Events.MANIFEST_PARSED, () => {
+                    video.play().catch(() => {});
+                });
+            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                video.src = cam.url;
+                video.onloadedmetadata = () => {
+                    video.play().catch(() => {});
+                };
+            }
+        }
+
+        function openZoomModal(camId) {
+            const cam = CAMERAS.find((c) => c.id === camId);
+            if (!cam) return;
+            activeModalCam = cam;
+            document.getElementById('modal-badge').textContent = cam.label;
+            document.getElementById('modal-title').textContent = cam.name;
+            document.getElementById('zoom-modal').classList.add('open');
+            document.body.style.overflow = 'hidden';
+            loadModalStream(cam);
+        }
+
+        function reloadModalStream() {
+            if (activeModalCam) loadModalStream(activeModalCam);
+        }
+
+        function toggleModalMute() {
+            const video = document.getElementById('modal-video');
+            const icon = document.getElementById('modal-mute-icon');
+            const text = document.getElementById('modal-mute-text');
+            if (!video) return;
+            video.muted = !video.muted;
+            if (video.muted) {
+                icon.outerHTML = ICONS.mute.replace('<svg class="icon"', '<svg id="modal-mute-icon" class="icon"');
+                text.textContent = '음소거';
+            } else {
+                icon.outerHTML = ICONS.volume.replace('<svg class="icon"', '<svg id="modal-mute-icon" class="icon"');
+                text.textContent = '소리 켜짐';
+            }
+        }
+
+        function closeZoomModal() {
+            const modal = document.getElementById('zoom-modal');
+            const video = document.getElementById('modal-video');
+            modal.classList.remove('open');
+            document.body.style.overflow = '';
+            destroyModalHls();
+            if (video) {
+                video.pause();
+                video.removeAttribute('src');
+            }
+            activeModalCam = null;
+        }
+
+        function handleModalBackdropClick(event) {
+            if (event.target.id === 'zoom-modal') {
+                closeZoomModal();
+            }
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && activeModalCam) {
+                closeZoomModal();
+            }
+        });
+
+        // Page Visibility API: 백그라운드 복귀 시 보이는 카메라 라이브 동기화 재개
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
                 CAMERAS.forEach((cam) => {
                     const video = document.getElementById(`video-${cam.id}`);
-                    if (video && !video.paused) {
-                        video.pause();
-                    }
+                    if (video && !video.paused) video.pause();
                 });
                 const modalVideo = document.getElementById('modal-video');
                 if (modalVideo && !modalVideo.paused) modalVideo.pause();
             } else {
-                if (activeModalCam) {
-                    reloadModalStream();
-                }
+                if (activeModalCam) reloadModalStream();
                 if (isPlayingAll) {
                     CAMERAS.forEach((cam) => {
                         if (userPaused[cam.id]) return;
@@ -733,7 +1397,7 @@
             }
         });
 
-        // 페이지 로드 시 초기화
+        // 초기화
         window.addEventListener('DOMContentLoaded', () => {
             updateClock();
             setInterval(updateClock, 1000);
